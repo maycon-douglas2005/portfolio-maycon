@@ -25,6 +25,7 @@ class ProjectController extends Controller
             "title" => ['required', 'string', 'max:255'],
             "description" => ['required', 'string', 'min:10'],
             "stack" => ['required', 'string', 'max:255'],
+            "img_path" => ['nullable', 'string', 'max:255'],
             "repository" => ['nullable', 'url', "starts_with:https://github.com/", 'max:255'],
             "url" => ['nullable', 'url', 'max:255']
         ]);
@@ -51,6 +52,7 @@ class ProjectController extends Controller
             "title" => ['sometimes', 'required', 'string', 'max:255'],
             "description" => ['sometimes', 'required', 'string', 'min:10'],
             "stack" => ['sometimes', 'required', 'string', 'max:255'],
+            "img_path" => ['nullable', 'string', 'max:255'],
             "repository" => ['nullable', 'url', "starts_with:https://github.com/", 'max:255'],
             "url" => ['nullable', 'url', 'max:255']
         ]);

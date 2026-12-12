@@ -1,98 +1,100 @@
+import { useState, useEffect } from "react";
+import axios_instance from "../services/api";
+import type { Project } from "../types/project";
+
 function Projetos() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [error, setError] = useState<string | null>(null);
+  const [searchTerm, setSearchTerm] = useState<string>("");
+
+  useEffect(() => {
+    async function loadProjects() {
+      try {
+        const response = await axios_instance.get("/projects");
+        setProjects(response.data);
+      } catch (err) {
+        console.error(err);
+        setError("Erro ao carregar os projetos");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProjects();
+  }, []);
+
+  const filteredProjects = projects.filter((project) => {
+    const term = searchTerm.toLowerCase().trim();
+
+    return (
+      project.title?.toLowerCase().includes(term) ||
+      project.description?.toLowerCase().includes(term) ||
+      project.stack?.toLowerCase().includes(term) ||
+      project.repository?.toLowerCase().includes(term)
+    );
+  });
+
+  if (loading)
+    return <p className="text-center py-10">Carregando projetos...</p>;
+  if (error) return <p className="text-center py-10 text-red-500">{error}</p>;
+
   return (
-    <>
-      <section
-        id="meusProjetos"
-        className="w-full flex flex-col justify-center items-center py-10"
-      >
-        <h2 className="text-5xl col-span-3 ">Meus Projetos</h2>
-        <article className=" grid grid-cols-2 grid-rows-[9%_91%] px-5 gap-4 mt-5">
-          <h3 className="text-2xl col-span-2 text-center">Automação RPA</h3>
-          <img
-            className=""
-            src="/images/projeto_rpa.png"
-            alt="Print do Software Gestão Camaleão"
-          />
-          <div className=" flex flex-col gap-3">
-            <p>
-              Robô de automação (PyAutoGUI) que extrai, trata e insere dados do
-              Excel em formulários web do sistema SEI.
-            </p>
+    <section
+      id="meusProjetos"
+      className="w-full flex flex-col items-center py-10"
+    >
+      <h2 className="text-5xl">Meus Projetos</h2>
 
-            <p>Stack: Python (PyAutoGUI, Pyperclip)</p>
-            <div className="flex flex-row gap-8">
-              <a
-                className="bg-[#507DBC] rounded-sm p-3"
-                href="https://github.com/maycon-douglas2005/rpa-excel-sei-sync"
-              >
-                Acessar Repositório
-              </a>
-            </div>
-          </div>
-        </article>
-        <hr />
-        <article className=" grid grid-cols-2 grid-rows-[9%_91%] px-5 gap-4 mt-5">
-          <h3 className="text-2xl col-span-2 text-center">MyContacts</h3>
-          <img
-            src="/images/mycontacts_print.png"
-            alt="Print do Software MyContacts"
-            className=""
-          />
-          <div className="flex flex-col gap-3">
-            <p>
-              MyContacts é um sistema web para gerenciamento de contatos,
-              permitindo cadastrar, listar, editar e excluir informações de
-              forma simples e organizada.
-            </p>
+      <input
+        type="text"
+        placeholder="Buscar por nome, tecnologia ou descrição..."
+        value={searchTerm}
+        onChange={(e) => setSearchTerm(e.target.value)}
+        className="mt-6 px-4 py-2 border rounded w-full max-w-md "
+      />
 
-            <p>Stack: PHP, Bootstrap, Javascript e MySQL.</p>
-            <div className="flex flex-row gap-8">
-              <a
-                className="bg-[#507DBC] rounded-sm p-3"
-                href="https://github.com/maycon-douglas2005/MyContacts"
-              >
-                Acessar Repositório
-              </a>
-            </div>
-          </div>
-        </article>
-        <hr />
-        <article className=" grid grid-cols-2 grid-rows-[9%_91%] px-5 gap-4 mt-5">
-          <h3 className="text-2xl col-span-2 text-center">
-            Advocacia Ingrid Chaves
-          </h3>
-          <img
-            src="/images/adv_print.png"
-            alt="Print do Software Institucional Advogada"
-            className=""
-          />
-          <div className="flex flex-col gap-3">
-            <p>
-              Um website institucional desenvolvido para apresentar o portfólio
-              de uma advogada, incluindo informações profissionais, áreas de
-              atuação, especialidades, trajetória e canais de contato.{" "}
-              <br />{" "}
-            </p>
+      {filteredProjects.length === 0 ? (
+        <p className="text-center py-10 text-red-500">
+          Infelizmente eu não tenho nenhum projeto com essa especificação!
+        </p>
+      ) : (
+        filteredProjects.map((project) => (
+          <article
+            key={project.id}
+            className="grid grid-cols-1 md:grid-cols-2 px-5 gap-4 mt-5"
+          >
+            <h3 className="text-2xl col-span-2 text-center ">
+              {project.title}
+            </h3>
+            <img
+              className="w-full aspect-video object-cover"
+              src={project.img_path}
+              alt={project.title}
+            />
+            <div className="flex flex-col gap-3">
+              <p>{project.description}</p>
+              <p>Stack: {project.stack}</p>
 
-            <p>Stack: HTML, CSS e Javascript.</p>
-            <div className="flex flex-row gap-8">
-              <a
-                className="bg-[#507DBC] rounded-sm p-3"
-                href="https://ingrid-chaves-advocacia.vercel.app/"
-              >
-                Ver Site
-              </a>
-              <a
-                className="bg-[#507DBC] rounded-sm p-3"
-                href="https://github.com/maycon-douglas2005/INGRID-CHAVES-ADVOCACIA"
-              >
-                Acessar Repositório
-              </a>
+              {project.repository ? (
+                <a
+                  className="bg-[#15396c] text-center rounded-md py-2 px-3 font-bold w-fit"
+                  href={project.repository}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  Acessar Repositório
+                </a>
+              ) : (
+                <p className="text-center font-bold text-gray-500  w-fit">
+                  Não possui repositório
+                </p>
+              )}
             </div>
-          </div>
-        </article>
-      </section>
-    </>
+          </article>
+        ))
+      )}
+    </section>
   );
 }
 

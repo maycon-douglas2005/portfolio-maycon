@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
     {
         User::firstOrCreate(["email" => env("ADMIN_EMAIL")], [
             "name" => env("ADMIN_NAME"),
+            "email" => env("ADMIN_EMAIL"),
             "password" => Hash::make(env("ADMIN_PASSWORD")),
             "role" => "admin"
         ]);
