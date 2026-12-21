@@ -15,7 +15,7 @@ function Hero() {
     <>
       <section className="flex py-8 justify-center">
         <img
-          src="/images/info.png"
+          src="/images/eu.webp"
           className="ml-3 h-64 rounded-full border-2 border-[#A1C6EA]"
           alt=""
         />
