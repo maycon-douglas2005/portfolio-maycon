@@ -68,7 +68,7 @@ function Projetos() {
               {project.title}
             </h3>
             <img
-              className="w-full aspect-video object-cover"
+              className="w-full aspect-video object-contain bg-[#0a192f]"
               src={project.img_path}
               alt={project.title}
             />
